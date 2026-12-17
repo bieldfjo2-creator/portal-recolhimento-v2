@@ -15,7 +15,6 @@
 
   const st = { reqId: newId(), items: [], photos: [], t0: Date.now(), sending: false };
 
-  $("#logo").innerHTML = LOGO;
   $("#btn-cam").innerHTML = ICON.camera + "Tirar foto";
   $("#btn-gal").innerHTML = ICON.image + "Escolher da galeria";
   $("#btn-back").innerHTML = ICON.back + "Voltar e editar";

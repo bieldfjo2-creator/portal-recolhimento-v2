@@ -8,7 +8,6 @@
   const badge = (s) => `<span class="badge s-${s}">${STATUS[s]}</span>`;
   const st = { page: 0, status: "", me: null, seq: 0 };
 
-  $("#logo").innerHTML = LOGO;
   $("#btn-out").innerHTML = ICON.out + "Sair";
   $("#f-mat").insertAdjacentHTML("beforeend", CATS.map((c) => `<option>${esc(c)}</option>`).join(""));
   if (!PORTAL.configured) { $("#cfgwarn").hidden = false; return; }
