@@ -345,7 +345,7 @@ on conflict (id) do update set public = false, file_size_limit = 6291456,
 
 -- formulario publico: so grava, na pasta <uuid>/<arquivo>; nao lista nem le
 drop policy if exists anexos_anon_insert on storage.objects;
-create policy anexos_anon_insert on storage.objects for insert to anon
+create policy anexos_anon_insert on storage.objects for insert to anon, authenticated
   with check (bucket_id = 'anexos'
     and name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[A-Za-z0-9._-]{1,80}$');
 

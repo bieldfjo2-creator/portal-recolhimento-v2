@@ -4,7 +4,7 @@
   window.PORTAL = {
     configured: ok,
     db: ok ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+      auth: { persistSession: location.pathname.includes("/admin"), autoRefreshToken: true, detectSessionInUrl: false }
     }) : null
   };
 
