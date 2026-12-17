@@ -1,7 +1,6 @@
-// Preencha com os dados do seu projeto Supabase (Project Settings > API).
-// A chave "anon" e publica por desenho: a seguranca vem das politicas RLS do banco.
-// NUNCA coloque aqui a chave "service_role".
+// Dados do projeto Supabase. A chave publicavel e publica por desenho:
+// a seguranca vem das politicas RLS do banco. NUNCA coloque aqui a chave secreta (sb_secret_...).
 window.PORTAL_CONFIG = {
-  SUPABASE_URL: "COLE_A_URL_DO_PROJETO",
-  SUPABASE_ANON_KEY: "COLE_A_CHAVE_ANON"
+  SUPABASE_URL: "https://dzmkvhjodewgqexjdpik.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable__AjkoNBSuSqyuXXgyub13A_PlT1NYsu"
 };
