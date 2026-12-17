@@ -21,7 +21,7 @@
     copy: P('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
     box: P('<path d="m3 7.5 9-4.5 9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>')
   };
-  window.LOGO = `<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#f2b705"/><path d="M7 13.5 17 8l10 5.5v8L17 27 7 21.5z" fill="none" stroke="#17212b" stroke-width="2.2" stroke-linejoin="round"/><path d="m7 13.5 10 5.5 10-5.5M17 19v8" fill="none" stroke="#17212b" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+  window.LOGO = `<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="6" fill="#2559d6"/><path d="M7 13.5 17 8l10 5.5v8L17 27 7 21.5z" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/><path d="m7 13.5 10 5.5 10-5.5M17 19v8" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
 
   window.esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   window.fmtDate = (iso) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
