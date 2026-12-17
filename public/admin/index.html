@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Logística | Portal de Recolhimento</title>
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../css/form.css">
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="brand" href="./"><span id="logo"></span><span><b>Portal de Recolhimento</b><small>Painel da Logística</small></span></a>
+  <div class="top-actions" id="who" hidden><span id="who-name"></span><button class="btn btn-sm" id="btn-out"></button></div>
+</div></header>
+
+<main class="shell" id="app">
+  <div id="cfgwarn" class="banner bad" hidden>O portal ainda não foi conectado ao banco de dados. Preencha <code>js/config.js</code>.</div>
+
+  <section id="login" class="login" hidden>
+    <form class="sec" id="login-form">
+      <h1>Entrar</h1><p class="hint">Acesso restrito à equipe de Logística.</p>
+      <div class="grid">
+        <div class="field"><label for="em">E-mail</label><input class="input" id="em" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="pw">Senha</label><input class="input" id="pw" type="password" autocomplete="current-password" required></div>
+        <div class="banner bad" id="login-err" role="alert" hidden></div>
+        <button class="btn btn-primary" id="btn-login" type="submit">Entrar</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="stats" id="stats" role="group" aria-label="Filtrar por status"></div>
+    <form class="filters" id="filters" role="search">
+      <div class="field full"><label for="f-q">Busca</label><input class="input" id="f-q" type="search" placeholder="Protocolo, filial ou regional"></div>
+      <div class="field"><label for="f-filial">Filial</label><input class="input" id="f-filial"></div>
+      <div class="field"><label for="f-reg">Regional</label><input class="input" id="f-reg"></div>
+      <div class="field"><label for="f-mat">Material</label><select class="select" id="f-mat"><option value="">Todos</option></select></div>
+      <div class="field"><label for="f-de">De</label><input class="input" id="f-de" type="date"></div>
+      <div class="field"><label for="f-ate">Até</label><input class="input" id="f-ate" type="date"></div>
+      <button type="button" class="btn btn-sm" id="f-clear">Limpar</button>
+    </form>
+    <div class="tbl-wrap" aria-live="polite">
+      <div id="list"></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </section>
+</main>
+<div id="layer"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/supabase.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/admin.js"></script>
+</body>
+</html>

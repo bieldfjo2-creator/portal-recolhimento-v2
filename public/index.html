@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Solicitar recolhimento de materiais</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/form.css">
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="brand" href="./"><span id="logo"></span><span><b>Portal de Recolhimento</b><small>Logística</small></span></a>
+</div></header>
+
+<main class="wrap" id="app">
+  <div id="cfgwarn" class="banner bad" hidden>O portal ainda não foi conectado ao banco de dados. Preencha <code>js/config.js</code>.</div>
+
+  <!-- tela 1: formulario -->
+  <form id="form" novalidate autocomplete="off">
+    <div class="intro">
+      <h1>Solicitar recolhimento</h1>
+      <p>Informe o que está parado na filial e como a Logística pode retirar. Leva cerca de 3 minutos.</p>
+    </div>
+    <div id="errsum" class="banner bad errsum" role="alert" tabindex="-1" hidden></div>
+
+    <section class="sec" aria-labelledby="s1">
+      <header><h2 id="s1">Quem está solicitando</h2></header>
+      <div class="sec-body">
+        <div class="grid g2">
+          <div class="field" data-f="filial"><label for="filial">Filial</label>
+            <input class="input" id="filial" name="filial" maxlength="120" placeholder="Ex.: Filial 042 - Campinas" autocomplete="off" aria-describedby="e-filial">
+            <span class="err" id="e-filial">Informe a filial.</span></div>
+          <div class="field" data-f="regional"><label for="regional">Nome completo do regional</label>
+            <input class="input" id="regional" name="regional" maxlength="120" autocomplete="name" aria-describedby="e-regional">
+            <span class="err" id="e-regional">Informe nome e sobrenome.</span></div>
+        </div>
+        <div><span class="date-pill" id="datepill"></span></div>
+        <div class="hp" aria-hidden="true"><label>Site <input id="website" tabindex="-1" autocomplete="off"></label></div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="s2">
+      <header><h2 id="s2">Materiais</h2><p>Toque no tipo para adicionar. Dá para adicionar vários, inclusive do mesmo tipo.</p></header>
+      <div class="sec-body">
+        <div class="chips" id="chips"></div>
+        <div id="items-wrap" class="items-wrap">
+          <div class="items" id="items"></div>
+          <span class="err" id="e-items" style="margin-top:8px">Adicione ao menos um material e descreva cada um.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="s3">
+      <header><h2 id="s3">Condições para retirada</h2></header>
+      <div class="sec-body">
+        <div class="field"><label for="local">Onde os materiais estão guardados <span class="opt">(opcional)</span></label>
+          <input class="input" id="local" maxlength="300" placeholder="Ex.: depósito dos fundos, estacionamento"></div>
+        <div class="grid g2">
+          <div class="field"><span class="legend">Estão desmontados? <span class="opt">(opcional)</span></span>
+            <div class="seg" role="radiogroup" id="montagem">
+              <input type="radio" name="montagem" id="m1" value="desmontado"><label for="m1">Desmontados</label>
+              <input type="radio" name="montagem" id="m2" value="montado"><label for="m2">Montados</label>
+              <input type="radio" name="montagem" id="m3" value="misto"><label for="m3">Parte e parte</label>
+            </div></div>
+          <div class="field"><span class="legend">Precisa de ajudante para carregar? <span class="opt">(opcional)</span></span>
+            <div class="seg" role="radiogroup">
+              <input type="radio" name="ajudante" id="a1" value="true"><label for="a1">Sim</label>
+              <input type="radio" name="ajudante" id="a2" value="false"><label for="a2">Não</label>
+            </div></div>
+        </div>
+        <div class="field"><label for="acesso">Dificuldades de acesso para caminhões <span class="opt">(opcional)</span></label>
+          <textarea class="textarea" id="acesso" maxlength="600" rows="2" placeholder="Ex.: rua estreita, doca baixa, portão de 2,5 m"></textarea></div>
+        <div class="grid g2">
+          <div class="field"><label for="volume">Volume estimado <span class="opt">(se souber)</span></label>
+            <input class="input" id="volume" maxlength="80" placeholder="Ex.: 6 m³ ou 1 baú de caminhão"></div>
+          <div class="field"><span class="legend">Prioridade</span>
+            <div class="seg urg" role="radiogroup">
+              <input type="radio" name="prio" id="p1" value="normal" checked><label for="p1">Normal</label>
+              <input type="radio" name="prio" id="p2" value="urgente"><label for="p2">Urgente</label>
+            </div><span class="hint" id="prio-hint" hidden>Use urgente só quando o material impede a operação ou a obra.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="s4">
+      <header><h2 id="s4">Fotos e observações</h2><p>Fotos ajudam a Logística a dimensionar o veículo. Até 12 fotos.</p></header>
+      <div class="sec-body">
+        <div>
+          <div class="add-ph">
+            <button type="button" class="btn" id="btn-cam"></button>
+            <button type="button" class="btn" id="btn-gal"></button>
+            <input type="file" id="in-cam" accept="image/*" capture="environment">
+            <input type="file" id="in-gal" accept="image/*" multiple>
+          </div>
+          <div class="photos" id="photos"></div>
+          <p class="hint" id="ph-hint" style="margin-top:8px"></p>
+        </div>
+        <div class="field"><label for="obs">Observações adicionais <span class="opt">(opcional)</span></label>
+          <textarea class="textarea" id="obs" maxlength="2000" rows="3"></textarea></div>
+      </div>
+    </section>
+
+    <div class="bar"><div class="bar-in">
+      <span class="hint" id="draft-hint">Seus dados ficam salvos neste aparelho até o envio.</span>
+      <button class="btn btn-primary" type="submit" id="btn-review" style="min-width:200px">Revisar solicitação</button>
+    </div></div>
+  </form>
+
+  <!-- tela 2: revisao -->
+  <section id="review" hidden>
+    <div class="intro"><h1>Confira antes de enviar</h1><p>Depois do envio não dá para editar. Se algo estiver errado, volte e corrija.</p></div>
+    <div class="sec rev" id="rev-body"></div>
+    <div class="notice" style="margin-bottom:16px">Enviar não significa aprovação nem agendamento. A Logística analisa e define a programação.</div>
+    <div id="send-err" class="banner bad errsum" role="alert" hidden></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" id="btn-back"></button>
+      <button class="btn btn-primary" id="btn-send" style="flex:1;min-width:200px">Enviar solicitação</button>
+    </div>
+  </section>
+
+  <!-- tela 3: confirmacao -->
+  <section id="done" class="done" hidden>
+    <div class="check" id="done-check"></div>
+    <h1>Solicitação recebida</h1>
+    <div class="tag"><small>Número do protocolo</small><div class="proto" id="proto"></div><div class="when" id="when"></div></div>
+    <div class="notice"><b>O envio não significa aprovação nem agendamento imediato.</b> A Logística vai analisar o pedido e combinar a retirada. Guarde o protocolo para referência.</div>
+    <div class="row">
+      <button class="btn" id="btn-copy"></button>
+      <button class="btn btn-primary" id="btn-new">Fazer nova solicitação</button>
+    </div>
+  </section>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/common.js"></script>
+<script src="js/form.js"></script>
+</body>
+</html>
