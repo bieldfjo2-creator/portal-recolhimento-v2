@@ -78,7 +78,7 @@
     if (error) { $("#list").innerHTML = `<div class="empty"><b>Não foi possível carregar a lista</b>${esc(friendlyError(error))}<br><button class="btn btn-sm" style="margin-top:12px" id="retry">Tentar de novo</button></div>`; $("#retry").onclick = loadList; $("#pager").innerHTML = ""; return; }
     if (!data.length) {
       const filtered = st.status || t || fi || rg || mat || $("#f-de").value || $("#f-ate").value;
-      $("#list").innerHTML = filtered ? `<div class="empty"><b>Nada encontrado</b>Nenhuma solicitação bate com esses filtros.<br><button class="btn btn-sm" style="margin-top:12px" id="clr2">Limpar filtros</button></div>` : `<div class="empty"><b>Nenhuma solicitação ainda</b>Quando um regional enviar o formulário, ela aparece aqui.</div>`;
+      $("#list").innerHTML = filtered ? `<div class="empty">${PAW(30)}<b>Nada encontrado</b>Nenhuma solicitação bate com esses filtros.<br><button class="btn btn-sm" style="margin-top:12px" id="clr2">Limpar filtros</button></div>` : `<div class="empty">${PAW(30)}<b>Nenhuma solicitação ainda</b>Quando um regional enviar o formulário, ela aparece aqui.</div>`;
       $("#clr2")?.addEventListener("click", clearFilters); $("#pager").innerHTML = ""; return;
     }
     $("#list").innerHTML = `<table><thead><tr><th>Protocolo</th><th>Filial</th><th>Regional</th><th>Data</th><th>Materiais</th><th>Status</th></tr></thead><tbody>${data.map((r) => {

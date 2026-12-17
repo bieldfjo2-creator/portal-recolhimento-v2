@@ -58,7 +58,7 @@ const ok = (m) => console.log("  ✓", m);
   global.FAIL_SEND = false; await page.click("#btn-send"); await page.waitForSelector("#done:not([hidden])");
   assert.equal(await page.innerText("#proto"), "RC-2026-00042");
   assert((await page.innerText("#done")).includes("não significa aprovação")); ok("confirmação com protocolo e aviso de não-aprovação");
-  await page.screenshot({ path: `${OUT}/06-confirmacao.png`, fullPage: true });
+  await page.waitForTimeout(1500); await page.screenshot({ path: `${OUT}/06-confirmacao.png`, fullPage: true });
   const rpc = log.rpc.filter((r) => r[0] === "enviar_solicitacao").pop()[1].payload;
   assert.equal(rpc.itens.length, 2); assert.equal(rpc.fotos.length, 1); assert(rpc.fotos[0].path.startsWith(rpc.id + "/"));
   assert.equal(rpc.prioridade, "urgente"); assert.equal(rpc.precisa_ajudante, "true"); assert.equal(rpc.itens[1].quantidade, 14);

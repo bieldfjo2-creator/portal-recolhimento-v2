@@ -7,7 +7,7 @@
 /* indicadores: cartoes clicaveis com barra de cor, como no app de Logistica */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 @media(min-width:900px){.stats{grid-template-columns:repeat(7,1fr)}}
-.stat{--kc:var(--navy);position:relative;overflow:hidden;text-align:left;padding:12px 14px 12px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-1);cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.stat{--kc:var(--navy);position:relative;overflow:hidden;text-align:left;padding:12px 14px 12px 18px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh-1);cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
 .stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--kc)}
 .stat[data-s=pendente]{--kc:var(--mod)} .stat[data-s=em_analise]{--kc:var(--royal)} .stat[data-s=aprovada]{--kc:var(--ok)}
 .stat[data-s=programada]{--kc:#5b6cc4} .stat[data-s=concluida]{--kc:var(--mut2)} .stat[data-s=rejeitada]{--kc:var(--bad)}
@@ -16,14 +16,14 @@
 .stat:hover{transform:translateY(-1px);box-shadow:var(--sh-2);border-color:#cfdaf0}
 .stat[aria-pressed=true]{background:var(--infobg);border-color:var(--royal)}
 
-.filters{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1);padding:12px;margin-bottom:14px;display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+.filters{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh-1);padding:12px;margin-bottom:14px;display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
 @media(min-width:900px){.filters{grid-template-columns:1.6fr 1fr 1fr 1fr 1fr 1fr auto;align-items:end}}
 .filters .field>label{font-size:.78rem;font-weight:600;color:var(--mut)}
 .filters .input,.filters .select{min-height:40px;padding:6px 10px}
 .filters .full{grid-column:1/-1}
 @media(min-width:900px){.filters .full{grid-column:auto}}
 
-.tbl-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-1);overflow:hidden}
+.tbl-wrap{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh-1);overflow:hidden}
 table{width:100%;border-collapse:separate;border-spacing:0}
 th{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--navy);text-align:left;padding:10px 12px;background:#f4f7fc;border-bottom:1px solid var(--line)}
 td{padding:10px 12px;border-bottom:1px solid #edf1f7;vertical-align:top;font-size:.9rem}
@@ -58,6 +58,7 @@ td.proto{font-weight:700;color:var(--navy);white-space:nowrap;font-variant-numer
 
 .pager{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;font-size:.88rem;color:var(--mut);flex-wrap:wrap}
 .empty{padding:40px 16px;text-align:center;color:var(--mut)}
+.empty svg{color:var(--line2);display:block;margin:0 auto 10px}
 .empty b{display:block;font-size:1.05rem;color:var(--navy);margin-bottom:4px}
 .skel{height:44px;margin:10px 12px;border-radius:var(--r);background:linear-gradient(90deg,#eef3fb,#f7f9fd,#eef3fb);background-size:200% 100%;animation:sk 1.2s linear infinite}
 @keyframes sk{to{background-position:-200% 0}}
