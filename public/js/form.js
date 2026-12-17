@@ -116,6 +116,8 @@
   function loadDraft() {
     try {
       const d = JSON.parse(localStorage.getItem(DRAFT) || "null"); if (!d) return;
+      const has = (d.items || []).length || Object.values(d.f || {}).some((v) => v && v.trim());
+      if (!has) return; $("#draftbar").hidden = false;
       st.reqId = d.reqId || st.reqId;
       for (const k in simple) if (d.f?.[k]) $(simple[k]).value = d.f[k];
       for (const [n, v] of [["montagem", d.montagem], ["ajudante", d.ajudante], ["prio", d.prio]]) if (v) { const r = document.querySelector(`input[name=${n}][value="${v}"]`); if (r) r.checked = true; }
@@ -234,5 +236,6 @@
   $("#btn-copy").onclick = async () => { try { await navigator.clipboard.writeText($("#proto").textContent); toast("Protocolo copiado."); } catch (_) { toast("Selecione o número e copie manualmente.", true); } };
   $("#btn-new").onclick = () => location.reload();
 
+  $("#btn-discard").onclick = () => { try { localStorage.removeItem(DRAFT); } catch (_) {} location.reload(); };
   loadDraft(); renderChips(); updPhotoHint();
 })();

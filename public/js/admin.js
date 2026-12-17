@@ -50,7 +50,7 @@
   async function loadStats() {
     const { data } = await db.rpc("contagem_status"); if (!data) return;
     const tiles = [["", null, data.total], ...Object.keys(STATUS).map((k) => [k, null, data[k]])];
-    const names = { "": "Total recebidas", pendente: "Pendentes", em_analise: "Em análise", aprovada: "Aprovadas", programada: "Programadas", concluida: "Concluídas", rejeitada: "Rejeitadas" };
+    const names = { "": "Total", pendente: "Pendentes", em_analise: "Em análise", aprovada: "Aprovadas", programada: "Programadas", concluida: "Concluídas", rejeitada: "Rejeitadas" };
     $("#stats").innerHTML = tiles.map(([k, , n]) => `<button class="stat" type="button" data-s="${k}" aria-pressed="${st.status === k}"><b>${n}</b><span>${names[k]}</span></button>`).join("");
   }
   $("#stats").addEventListener("click", (e) => {
@@ -58,9 +58,19 @@
     document.querySelectorAll(".stat").forEach((x) => x.setAttribute("aria-pressed", x === b)); loadList();
   });
 
+  const age = (r) => {
+    if (!["pendente", "em_analise"].includes(r.status)) return "";
+    const d = Math.floor((Date.now() - new Date(r.created_at)) / 864e5);
+    return `<span class="age${d >= 3 ? " old" : ""}">${d === 0 ? "hoje" : d === 1 ? "há 1 dia" : "há " + d + " dias"}</span>`;
+  };
+  function filterCount() {
+    const n = ["#f-q", "#f-filial", "#f-reg", "#f-mat", "#f-de", "#f-ate"].filter((i) => $(i).value.trim()).length;
+    const c = $("#fcount"); c.hidden = !n; c.textContent = n;
+  }
+  $("#ftoggle").onclick = () => { const o = $("#filters").classList.toggle("open"); $("#ftoggle").setAttribute("aria-expanded", o); };
   /* ---------- lista ---------- */
   async function loadList() {
-    const seq = ++st.seq; $("#list").innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+    filterCount(); const seq = ++st.seq; $("#list").innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
     const mat = $("#f-mat").value, t = $("#f-q").value.trim(), fi = $("#f-filial").value.trim(), rg = $("#f-reg").value.trim();
     const filtros = { status: st.status, q: t, filial: fi, regional: rg, material: mat, de: $("#f-de").value, ate: $("#f-ate").value };
     const res = await db.rpc("listar_solicitacoes", { p_filtros: filtros, p_limit: PAGE, p_offset: st.page * PAGE });
@@ -74,7 +84,7 @@
     }
     $("#list").innerHTML = `<table><thead><tr><th>Protocolo</th><th>Filial</th><th>Regional</th><th>Data</th><th>Materiais</th><th>Status</th></tr></thead><tbody>${data.map((r) => {
       const cats = r.materiais;
-      return `<tr tabindex="0" data-id="${r.id}" data-p="${esc(r.protocolo)}"><td class="proto" data-l="Protocolo">${esc(r.protocolo)}${r.prioridade === "urgente" ? '<span class="urg">URGENTE</span>' : ""}</td><td data-l="Filial">${esc(r.filial)}</td><td data-l="Regional">${esc(r.regional_nome)}</td><td data-l="Data">${fmtDate(r.created_at)}</td><td class="mats" data-l="Materiais">${esc(cats.join(", "))}</td><td>${badge(r.status)}</td></tr>`;
+      return `<tr tabindex="0" data-id="${r.id}" data-p="${esc(r.protocolo)}"><td class="proto" data-l="Protocolo">${esc(r.protocolo)}${r.prioridade === "urgente" ? '<span class="urg">URGENTE</span>' : ""}</td><td data-l="Filial">${esc(r.filial)}</td><td data-l="Regional">${esc(r.regional_nome)}</td><td data-l="Data">${fmtDate(r.created_at)}${age(r)}</td><td class="mats" data-l="Materiais">${esc(cats.join(", "))}</td><td>${badge(r.status)}</td></tr>`;
     }).join("")}</tbody></table>`;
     const from = st.page * PAGE + 1, to = st.page * PAGE + data.length, last = to >= count;
     $("#pager").innerHTML = `<span>${from} a ${to} de ${count}</span><span><button class="btn btn-sm" id="pv" ${st.page === 0 ? "disabled" : ""}>Anterior</button> <button class="btn btn-sm" id="nx" ${last ? "disabled" : ""}>Próxima</button></span>`;
