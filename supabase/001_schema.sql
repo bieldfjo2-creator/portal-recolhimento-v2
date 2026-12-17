@@ -3,7 +3,6 @@
 -- Rodar no SQL Editor do Supabase (uma vez). Idempotente onde possivel.
 -- =====================================================================
 
-create extension if not exists pgcrypto;
 
 -- ---------- tipos ----------
 do $$ begin
@@ -177,7 +176,7 @@ begin
             nullif(current_setting('request.headers', true)::jsonb->>'cf-connecting-ip',''),
             (regexp_split_to_array(coalesce(current_setting('request.headers', true)::jsonb->>'x-forwarded-for','desconhecido'), '\s*,\s*'))[
                array_length(regexp_split_to_array(coalesce(current_setting('request.headers', true)::jsonb->>'x-forwarded-for','desconhecido'), '\s*,\s*'),1)]);
-  v_hash := encode(digest(trim(v_ip) || ':recolhimento', 'sha256'), 'hex');
+  v_hash := encode(sha256(convert_to(trim(v_ip) || ':recolhimento', 'UTF8')), 'hex');
   delete from envios_log where created_at < v_now - interval '2 days';
   if (select count(*) from envios_log where ip_hash = v_hash and created_at > v_now - interval '1 hour') >= 8 then
     raise exception 'Muitos envios em pouco tempo. Aguarde um pouco e tente de novo.' using errcode = 'P0001';

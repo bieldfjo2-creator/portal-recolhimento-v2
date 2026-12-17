@@ -37,6 +37,6 @@
     if (e && e.code === "P0001" && e.message) return e.message;
     if (e && e.code === "42501") return "Você não tem permissão para esta ação.";
     if (!navigator.onLine || /fetch|network/i.test(e?.message || "")) return "Sem conexão com o servidor. Verifique a internet e tente novamente.";
-    return "Algo deu errado do nosso lado. Tente novamente em instantes.";
+    return "Algo deu errado do nosso lado. Tente novamente em instantes." + (e && (e.code || e.message) ? " (detalhe técnico: " + [e.code, e.message].filter(Boolean).join(" - ").slice(0, 160) + ")" : "");
   };
 })();
