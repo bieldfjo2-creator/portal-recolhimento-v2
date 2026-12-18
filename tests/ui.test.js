@@ -96,6 +96,10 @@ const ok = (m) => console.log("  ✓", m);
   assert.equal(log.status.pop().p_status, "rejeitada"); ok("status atualizado via RPC");
   await page.fill("#note-t", "Conferir com transportadora"); await page.click("#note-form button"); await page.waitForSelector(".toast");
   assert(log.rpc.some((r) => r[0] === "adicionar_nota")); ok("nota interna salva");
+  await page.click("#del-btn"); await page.click("#del-no"); assert.equal(await page.locator("#del-btn2").count(), 1); ok("cancelar exclusão não apaga");
+  await page.click("#del-btn2"); await page.click("#del-btn"); await page.click("#del-yes"); await page.waitForFunction(() => !document.querySelector(".drawer"));
+  assert(log.rpc.some((r) => r[0] === "excluir_solicitacao" && r[1].p_id === "r1")); ok("exclusão chama a RPC e fecha o painel");
+  await page.click("tbody tr"); await page.waitForSelector(".drawer");
   await page.keyboard.press("Escape"); assert.equal(await page.locator(".drawer").count(), 0); ok("Esc fecha o painel");
   await ctx.close();
 

@@ -143,7 +143,21 @@
       <div class="box"><h3>Fotos (${r.anexos.length})</h3>${hasPhotos ? '<div class="thumbs" id="thumbs"><span class="hint">Carregando fotos…</span></div>' : '<p class="hint">Nenhuma foto anexada.</p>'}</div>
       <div class="box"><h3>Notas internas<span class="internal-tag">só Logística</span></h3><div id="notes">${notasHtml(notas)}</div>
         <form id="note-form" class="grid" style="gap:8px;margin-top:8px"><div class="field"><label for="note-t" class="sr-only">Nova nota</label><textarea class="textarea" id="note-t" rows="2" maxlength="2000" placeholder="Escreva uma nota interna. O regional não vê."></textarea></div><div><button class="btn btn-sm" type="submit">Salvar nota</button></div></form></div>
-      <div class="box"><h3>Histórico</h3><ol class="tl" id="hist">${histHtml(hist)}</ol></div>`;
+      <div class="box"><h3>Histórico</h3><ol class="tl" id="hist">${histHtml(hist)}</ol></div>
+      <div class="box danger"><h3>Excluir solicitação</h3><p class="hint">Apaga a solicitação, as notas, o histórico e as fotos. Não dá para desfazer. Use para testes ou envios duplicados.</p>
+        <div id="del-zone" style="margin-top:10px"><button class="btn btn-sm btn-danger" id="del-btn" type="button">Excluir ${esc(r.protocolo)}</button></div></div>`;
+    $("#del-btn").onclick = () => {
+      $("#del-zone").innerHTML = `<p style="margin-bottom:8px"><b>Excluir ${esc(r.protocolo)} de vez?</b></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" id="del-yes" type="button" style="background:var(--bad);border-color:var(--bad)">Sim, excluir</button><button class="btn btn-sm" id="del-no" type="button">Cancelar</button></div>`;
+      $("#del-no").onclick = () => { $("#del-zone").innerHTML = `<button class="btn btn-sm btn-danger" id="del-btn2" type="button">Excluir ${esc(r.protocolo)}</button>`; $("#del-btn2").onclick = () => drawDetail(r, hist, notas); };
+      $("#del-yes").onclick = async () => {
+        const b = $("#del-yes"); b.disabled = true; $("#del-no").disabled = true; b.innerHTML = '<span class="spin"></span>Excluindo';
+        const paths = r.anexos.map((a) => a.storage_path);
+        if (paths.length) { const { error: se } = await db.storage.from("anexos").remove(paths); if (se) { toast("Não foi possível apagar as fotos: " + friendlyError(se), true); b.disabled = false; $("#del-no").disabled = false; b.textContent = "Sim, excluir"; return; } }
+        const { error } = await db.rpc("excluir_solicitacao", { p_id: r.id });
+        if (error) { toast(friendlyError(error), true); b.disabled = false; $("#del-no").disabled = false; b.textContent = "Sim, excluir"; return; }
+        toast(r.protocolo + " excluída."); closeDrawer(); loadStats(); loadList();
+      };
+    };
     $("#st-new").addEventListener("change", () => { const rej = $("#st-new").value === "rejeitada"; $("#st-opt").textContent = rej ? "(obrigatória)" : "(opcional)"; });
     $("#st-form").addEventListener("submit", async (e) => {
       e.preventDefault(); const s = $("#st-new").value, o = $("#st-obs").value.trim();

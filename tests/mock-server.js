@@ -27,6 +27,7 @@ const srv = http.createServer((req, res) => {
       if (fn === "listar_solicitacoes") { const f = a.p_filtros; const r = rows.filter((x) => (!f.status || x.status === f.status) && (!f.material || x.materiais.includes(f.material)) && (!f.q || (x.protocolo + x.filial + x.regional_nome).toLowerCase().includes(f.q.toLowerCase()))); return j({ total: r.length, rows: r }); }
       if (fn === "alterar_status") { log.status.push(a); if (a.p_status === "rejeitada" && !a.p_obs) return j({ code: "P0001", message: "Informe o motivo da rejeição." }, 400); detail.status = a.p_status; return j(null, 200); }
       if (fn === "adicionar_nota") return j(null, 200);
+      if (fn === "excluir_solicitacao") return j(null, 200);
     }
     if (p === "/rest/v1/admin_users") return j({ nome: "Maria Logística", ativo: true });
     if (p === "/rest/v1/solicitacoes") return j(u.searchParams.get("select") === "id" ? { id: "r1" } : detail);
@@ -36,6 +37,7 @@ const srv = http.createServer((req, res) => {
     if (p === "/auth/v1/logout") { res.writeHead(204); return res.end(); }
     if (p.endsWith(".jpg") && p.includes("/sign/")) { res.writeHead(200, { "content-type": "image/png" }); return res.end(PNG); }
     if (p.startsWith("/storage/v1/object/sign/")) return j([{ path: "r1/a.jpg", signedURL: "/object/sign/anexos/r1/a.jpg?token=t" }]);
+    if (req.method === "DELETE" && p === "/storage/v1/object/anexos") { log.removed = body; return j([{ name: "r1/a.jpg" }]); }
     if (p.startsWith("/storage/v1/object/anexos/")) { log.uploads.push(p); return j({ Key: p }); }
     if (p.startsWith("/storage/v1/object/sign/anexos/r1/a.jpg") || p.startsWith("/object/sign")) { res.writeHead(200, { "content-type": "image/png" }); return res.end(PNG); }
     const f = path.join(ROOT, p === "/" ? "index.html" : p.endsWith("/") ? p + "index.html" : p);
