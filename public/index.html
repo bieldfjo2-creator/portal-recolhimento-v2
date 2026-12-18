@@ -31,7 +31,7 @@
       <div class="sec-body">
         <div class="grid g2">
           <div class="field" data-f="filial"><label for="filial">Filial</label>
-            <input class="input" id="filial" name="filial" maxlength="120" placeholder="Ex.: Filial 042 - Campinas" autocomplete="off" aria-describedby="e-filial">
+            <select class="select" id="filial" name="filial" aria-describedby="e-filial"><option value="">Escolha a loja</option></select>
             <span class="err" id="e-filial">Informe a filial.</span></div>
           <div class="field" data-f="regional"><label for="regional">Nome completo do regional</label>
             <input class="input" id="regional" name="regional" maxlength="120" autocomplete="name" aria-describedby="e-regional">
@@ -137,6 +137,7 @@
 <script src="js/config.js"></script>
 <script src="js/supabase.js"></script>
 <script src="js/common.js"></script>
+<script src="js/filiais.js"></script>
 <script src="js/form.js"></script>
 </body>
 </html>

@@ -93,10 +93,11 @@
   const simple = { filial: "#filial", regional: "#regional", local: "#local", acesso: "#acesso", volume: "#volume", obs: "#obs" };
   function val(k) { return $(simple[k]).value.trim(); }
   const radio = (n) => document.querySelector(`input[name=${n}]:checked`)?.value || "";
+  (window.FILIAIS||[]).forEach((n) => { const o = document.createElement("option"); o.value = n; o.textContent = n; $("#filial").appendChild(o); });
   function checkFilial() { const ok = val("filial").length >= 2; $('[data-f=filial]').classList.toggle("bad", !ok); return ok; }
   function checkRegional() { const v = val("regional"); const ok = v.length >= 3 && /\s/.test(v); $('[data-f=regional]').classList.toggle("bad", !ok); return ok; }
   $("#filial").addEventListener("blur", checkFilial); $("#regional").addEventListener("blur", checkRegional);
-  $("#filial").addEventListener("input", () => $('[data-f=filial]').classList.remove("bad"));
+  $("#filial").addEventListener("change", () => $('[data-f=filial]').classList.remove("bad"));
   $("#regional").addEventListener("input", () => $('[data-f=regional]').classList.remove("bad"));
   document.querySelectorAll("input[name=prio]").forEach((r) => r.addEventListener("change", () => { $("#prio-hint").hidden = radio("prio") !== "urgente"; saveDraft(); }));
   $("#form").addEventListener("input", saveDraft); $("#form").addEventListener("change", saveDraft);

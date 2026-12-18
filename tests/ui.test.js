@@ -26,7 +26,7 @@ const ok = (m) => console.log("  ✓", m);
   await page.screenshot({ path: `${OUT}/02-form-erros.png` });
   ok("bloqueia revisão sem filial, regional e material (mensagem clara)");
   // nao permite item sem descricao
-  await page.fill("#filial", "Filial 042 - Campinas"); await page.fill("#regional", "Joao Silva");
+  await page.selectOption("#filial", "AP01 - Recreio"); await page.fill("#regional", "Joao Silva");
   await page.click('.chip[data-cat="Drywall"]'); await page.click('.chip[data-cat="Latas de tinta"]'); await page.click('.chip[data-cat="Drywall"]');
   assert.equal(await page.locator(".item").count(), 3); ok("vários materiais, inclusive do mesmo tipo");
   await page.click("#btn-review"); assert(await page.locator("#errsum").isVisible()); ok("bloqueia item sem descrição");
@@ -46,7 +46,7 @@ const ok = (m) => console.log("  ✓", m);
   await page.waitForSelector(".ph img"); assert.equal(await page.locator(".ph img").count(), 2); ok("fotos anexadas e comprimidas no navegador");
   // rascunho: recarregar
   await page.waitForTimeout(500); await page.reload();
-  assert.equal(await page.inputValue("#filial"), "Filial 042 - Campinas"); assert.equal(await page.locator(".item").count(), 2); ok("rascunho restaurado após recarregar");
+  assert.equal(await page.inputValue("#filial"), "AP01 - Recreio"); assert.equal(await page.locator(".item").count(), 2); ok("rascunho restaurado após recarregar");
   await page.setInputFiles("#in-gal", ["/tmp/foto1.png"]); await page.waitForSelector(".ph img");
   await page.waitForTimeout(500); // tempo minimo anti-bot e simulado no banco; aqui so valida o payload
   await page.click("#btn-review");
