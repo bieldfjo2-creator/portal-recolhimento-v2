@@ -7,23 +7,23 @@
 /* indicadores: cartoes clicaveis com barra de cor, como no app de Logistica */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 @media(min-width:900px){.stats{grid-template-columns:repeat(7,1fr)}}
-.stat{--kc:var(--navy);position:relative;overflow:hidden;text-align:left;padding:12px 14px 12px 18px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-1);cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.stat{--kc:var(--navy);position:relative;overflow:hidden;text-align:left;padding:12px 14px 12px 18px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh-1);cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
 .stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--kc)}
 .stat[data-s=pendente]{--kc:var(--mod)} .stat[data-s=em_analise]{--kc:#2559d6} .stat[data-s=aprovada]{--kc:var(--ok)}
 .stat[data-s=programada]{--kc:#5b6cc4} .stat[data-s=concluida]{--kc:var(--mut2)} .stat[data-s=rejeitada]{--kc:var(--bad)}
 .stat b{display:block;font-size:1.5rem;font-weight:800;line-height:1.15;color:var(--txt);font-variant-numeric:tabular-nums}
 .stat span{font-size:.7rem;color:#475569;font-weight:700;letter-spacing:.55px;text-transform:uppercase}
-.stat:hover{transform:translateY(-1px);box-shadow:var(--sh-2);border-color:#cfdaf0}
+.stat:hover{box-shadow:var(--sh-2);border-color:#cfdaf0}
 .stat[aria-pressed=true]{background:var(--infobg);border-color:var(--navy)}
 
-.filters{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-1);padding:12px;margin-bottom:14px;display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+.filters{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh-1);padding:12px;margin-bottom:14px;display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
 @media(min-width:900px){.filters{grid-template-columns:1.6fr 1fr 1fr 1fr 1fr 1fr auto;align-items:end}}
 .filters .field>label{font-size:.78rem;font-weight:600;color:var(--mut)}
 .filters .input,.filters .select{min-height:40px;padding:6px 10px}
 .filters .full{grid-column:1/-1}
 @media(min-width:900px){.filters .full{grid-column:auto}}
 
-.tbl-wrap{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-1);overflow:hidden}
+.tbl-wrap{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh-1);overflow:hidden}
 table{width:100%;border-collapse:separate;border-spacing:0}
 th{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#475569;text-align:left;padding:10px 12px;background:#f4f7fc;border-bottom:1px solid var(--line)}
 td{padding:10px 12px;border-bottom:1px solid #edf1f7;vertical-align:top;font-size:.9rem}

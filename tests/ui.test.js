@@ -23,13 +23,16 @@ const ok = (m) => console.log("  ✓", m);
   // validacao: enviar vazio
   await page.click("#btn-review");
   assert(await page.locator("#errsum").isVisible()); assert((await page.locator("#errsum").innerText()).includes("filial"));
+  assert.equal(await page.locator('.step[data-step="2"]').isHidden(), true);
   await page.screenshot({ path: `${OUT}/02-form-erros.png` });
-  ok("bloqueia revisão sem filial, regional e material (mensagem clara)");
+  ok("etapa 1 bloqueia sem filial e regional (mensagem clara)");
   // nao permite item sem descricao
   await page.selectOption("#filial", "AP01 - Recreio"); await page.fill("#regional", "Joao Silva");
+  await page.click("#btn-review"); assert.equal(await page.locator('.step[data-step="2"]').isVisible(), true);
+  await page.click("#btn-review"); assert((await page.locator("#errsum").innerText()).includes("categoria")); ok("etapa 2 exige material");
   await page.click('.chip[data-cat="Drywall"]'); await page.click('.chip[data-cat="Latas de tinta"]'); await page.click('.chip[data-cat="Drywall"]');
   assert.equal(await page.locator(".item").count(), 3); ok("vários materiais, inclusive do mesmo tipo");
-  await page.click("#btn-review"); assert(await page.locator("#errsum").isVisible()); ok("bloqueia item sem descrição");
+  await page.click("#btn-review"); assert(await page.locator("#errsum").isVisible()); assert.equal(await page.locator('.step[data-step="3"]').isHidden(), true); ok("bloqueia item sem descrição");
   const ds = page.locator(".item [data-k=descricao]");
   await ds.nth(0).fill("Placas de drywall 1,2 x 1,8"); await ds.nth(1).fill("Latas de tinta acrílica abertas"); await ds.nth(2).fill("Perfis e guias");
   await page.locator(".item").nth(1).locator("[data-k=quantidade]").fill("14");
@@ -37,16 +40,21 @@ const ok = (m) => console.log("  ✓", m);
   await page.locator(".item").nth(0).locator("[data-k=conservacao]").selectOption("bom");
   // remove o terceiro
   await page.locator(".item").nth(2).locator("[data-rm]").click(); assert.equal(await page.locator(".item").count(), 2);
+  await page.click("#btn-review"); assert.equal(await page.locator('.step[data-step="3"]').isVisible(), true);
   await page.fill("#local", "Depósito dos fundos"); await page.check("#m1+label"); await page.check("#a1+label"); await page.check("#p2+label");
-  await page.fill("#acesso", "Rua estreita"); await page.fill("#volume", "6 m³"); await page.fill("#obs", "Ligar antes");
-  await page.screenshot({ path: `${OUT}/03-form-materiais.png`, fullPage: true });
+  await page.fill("#acesso", "Rua estreita"); await page.fill("#volume", "6 m³");
+  await page.click("#btn-review"); assert.equal(await page.locator('.step[data-step="4"]').isVisible(), true); await page.fill("#obs", "Ligar antes");
+  await page.screenshot({ path: `${OUT}/03-form-materiais.png` });
   // fotos
   fs.writeFileSync("/tmp/foto1.png", PNG);
   await page.setInputFiles("#in-gal", ["/tmp/foto1.png", "/tmp/foto1.png"]);
-  await page.waitForSelector(".ph img"); assert.equal(await page.locator(".ph img").count(), 2); ok("fotos anexadas e comprimidas no navegador");
+  await page.waitForFunction(() => document.querySelectorAll(".ph img").length === 2); assert.equal(await page.locator(".ph img").count(), 2); assert.equal(await page.locator("#ph-empty").isHidden(), true); ok("fotos anexadas e comprimidas no navegador");
+  await page.click("#btn-prev"); assert.equal(await page.locator('.step[data-step="3"]').isVisible(), true); await page.click("#btn-review"); ok("botão voltar navega entre etapas");
   // rascunho: recarregar
   await page.waitForTimeout(500); await page.reload();
   assert.equal(await page.inputValue("#filial"), "AP01 - Recreio"); assert.equal(await page.locator(".item").count(), 2); ok("rascunho restaurado após recarregar");
+  await page.click("#btn-discard"); assert.equal(await page.locator("#dlg").isVisible(), true); await page.click('#dlg button[value=no]'); assert.equal(await page.inputValue("#filial"), "AP01 - Recreio"); ok("descartar rascunho pede confirmação");
+  for (let i = 0; i < 3; i++) await page.click("#btn-review"); await page.waitForSelector('.step[data-step="4"]:not([hidden])');
   await page.setInputFiles("#in-gal", ["/tmp/foto1.png"]); await page.waitForSelector(".ph img");
   await page.waitForTimeout(500); // tempo minimo anti-bot e simulado no banco; aqui so valida o payload
   await page.click("#btn-review");
@@ -57,7 +65,7 @@ const ok = (m) => console.log("  ✓", m);
   await page.screenshot({ path: `${OUT}/05-erro-envio.png`, fullPage: true });
   global.FAIL_SEND = false; await page.click("#btn-send"); await page.waitForSelector("#done:not([hidden])");
   assert.equal(await page.innerText("#proto"), "RC-2026-00042");
-  assert((await page.innerText("#done")).includes("não significa aprovação")); ok("confirmação com protocolo e aviso de não-aprovação");
+  assert((await page.innerText("#done")).includes("Solicitação recebida!")); assert((await page.innerText("#done")).includes("AP01 - Recreio")); assert((await page.innerText("#done")).includes("Pendente")); ok("confirmação com protocolo, filial, status inicial e resumo");
   await page.waitForTimeout(1500); await page.screenshot({ path: `${OUT}/06-confirmacao.png`, fullPage: true });
   const rpc = log.rpc.filter((r) => r[0] === "enviar_solicitacao").pop()[1].payload;
   assert.equal(rpc.itens.length, 2); assert.equal(rpc.fotos.length, 1); assert(rpc.fotos[0].path.startsWith(rpc.id + "/"));
@@ -71,7 +79,7 @@ const ok = (m) => console.log("  ✓", m);
 
   console.log("Formulário (desktop)");
   ({ ctx, page, errs } = await mk({ viewport: { width: 1280, height: 800 } }));
-  await page.goto(BASE + "/"); await page.click('.chip[data-cat="Mobiliário"]');
+  await page.goto(BASE + "/"); await page.selectOption("#filial", "AP02 - Jardim Oceânico"); await page.fill("#regional", "Ana Costa"); await page.click("#btn-review"); await page.click('.chip[data-cat="Mobiliário"]'); await page.click('.chip[data-cat="Drywall"]');
   await page.screenshot({ path: `${OUT}/07-form-desktop.png`, fullPage: true }); await ctx.close();
 
   console.log("Painel administrativo");

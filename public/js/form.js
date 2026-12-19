@@ -7,6 +7,20 @@
     { n: "Mobiliário", u: "un", dim: true }, { n: "Equipamentos", u: "un" },
     { n: "Portas e divisórias", u: "un", dim: true }, { n: "Outros", u: "un", dim: true }
   ];
+  const IC = {
+    "Letreiro / Fachada": '<rect x="3" y="4" width="18" height="10" rx="1"/><path d="M12 14v6M8 20h8"/>',
+    "Drywall": '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 9h16M4 15h16M12 3v6M8 9v6M16 9v6M12 15v6"/>',
+    "Ferragens": '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.8 2.8-2.4-.6-.6-2.4z"/>',
+    "Prateleiras": '<path d="M4 4v16M20 4v16M4 9h16M4 15h16"/>',
+    "Gôndolas": '<path d="M3 21h18M5 21V5h14v16M5 10h14M5 15h14"/>',
+    "Latas de tinta": '<path d="M5 8h14l-1.5 12h-11zM5 8a7 2.5 0 0 1 14 0M8 8V5.5a4 4 0 0 1 8 0V8"/>',
+    "Materiais de obra": '<path d="M3 18h18M5 18v-1a7 7 0 0 1 14 0v1M12 7v4"/>',
+    "Mobiliário": '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M5 12h14M9 7.5h.01M9 16.5h.01"/>',
+    "Equipamentos": '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+    "Portas e divisórias": '<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14.5 12h.01"/>',
+    "Outros": '<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>'
+  };
+  const catIcon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ""}</svg>`;
   const UNITS = ["un", "m", "m²", "m³", "kg", "lata", "peça", "caixa", "pallet"];
   const CONS = [["", "Não sei"], ["bom", "Bom"], ["regular", "Regular"], ["ruim", "Ruim"], ["sucata", "Sucata"]];
   const MAX_PHOTOS = 12, DRAFT = "recolhimento:draft:v1";
@@ -29,7 +43,7 @@
   function renderChips() {
     $("#chips").innerHTML = CATS.map((c) => {
       const n = st.items.filter((i) => i.cat === c.n).length;
-      return `<button type="button" class="chip" data-cat="${esc(c.n)}">${ICON.plus}${esc(c.n)}${n ? `<span class="n" aria-label="${n} adicionado(s)">${n}</span>` : ""}</button>`;
+      return `<button type="button" class="chip${n ? " on" : ""}" data-cat="${esc(c.n)}">${catIcon(c.n)}<span class="cn">${esc(c.n)}</span>${n ? `<span class="n" aria-label="${n} adicionado(s)">${n}</span>` : `<span class="add" aria-hidden="true">${ICON.plus}</span>`}</button>`;
     }).join("");
   }
   $("#chips").addEventListener("click", (e) => {
@@ -76,7 +90,7 @@
     it[k] = e.target.value; e.target.closest(".field")?.classList.remove("bad"); saveDraft();
   });
   $("#items").addEventListener("change", (e) => { const k = e.target.dataset.k; if (k) { const it = st.items.find((x) => x.uid === e.target.closest(".item").dataset.uid); it[k] = e.target.value; saveDraft(); } });
-  $("#items").addEventListener("focusout", (e) => { const k = e.target.dataset.k; if (k === "descricao" || k === "quantidade") checkItemField(e.target); });
+  $("#items").addEventListener("focusout", (e) => { const k = e.target.dataset.k; if ((k === "descricao" && e.target.value.trim()) || k === "quantidade") checkItemField(e.target); });
   $("#items").addEventListener("click", (e) => {
     if (!e.target.closest("[data-rm]")) return;
     const el = e.target.closest(".item"); const next = el.nextElementSibling || el.previousElementSibling;
@@ -96,7 +110,7 @@
   (window.FILIAIS||[]).forEach((n) => { const o = document.createElement("option"); o.value = n; o.textContent = n; $("#filial").appendChild(o); });
   function checkFilial() { const ok = val("filial").length >= 2; $('[data-f=filial]').classList.toggle("bad", !ok); return ok; }
   function checkRegional() { const v = val("regional"); const ok = v.length >= 3 && /\s/.test(v); $('[data-f=regional]').classList.toggle("bad", !ok); return ok; }
-  $("#filial").addEventListener("blur", checkFilial); $("#regional").addEventListener("blur", checkRegional);
+  $("#regional").addEventListener("blur", () => { if (val("regional")) checkRegional(); });
   $("#filial").addEventListener("change", () => $('[data-f=filial]').classList.remove("bad"));
   $("#regional").addEventListener("input", () => $('[data-f=regional]').classList.remove("bad"));
   document.querySelectorAll("input[name=prio]").forEach((r) => r.addEventListener("change", () => { $("#prio-hint").hidden = radio("prio") !== "urgente"; saveDraft(); }));
@@ -117,7 +131,7 @@
     try {
       const d = JSON.parse(localStorage.getItem(DRAFT) || "null"); if (!d) return;
       const has = (d.items || []).length || Object.values(d.f || {}).some((v) => v && v.trim());
-      if (!has) return; $("#draftbar").hidden = false;
+      if (!has) return; st.hasDraft = true; $("#draftbar").hidden = false;
       st.reqId = d.reqId || st.reqId;
       for (const k in simple) if (d.f?.[k]) $(simple[k]).value = d.f[k];
       for (const [n, v] of [["montagem", d.montagem], ["ajudante", d.ajudante], ["prio", d.prio]]) if (v) { const r = document.querySelector(`input[name=${n}][value="${v}"]`); if (r) r.checked = true; }
@@ -128,6 +142,7 @@
 
   /* ---------- fotos ---------- */
   function updPhotoHint() {
+    $("#ph-empty").hidden = st.photos.length > 0;
     $("#ph-hint").textContent = st.photos.length ? `${st.photos.length} de ${MAX_PHOTOS} fotos` : "";
     $("#btn-cam").disabled = $("#btn-gal").disabled = st.photos.length >= MAX_PHOTOS;
   }
@@ -150,6 +165,7 @@
       catch (_) { st.photos = st.photos.filter((x) => x !== p); skipped++; }
       drawPhotos();
     }
+    const added = files.length - skipped; if (added > 0) toast(added === 1 ? "1 foto adicionada." : added + " fotos adicionadas.");
     if (skipped) toast(`${skipped} arquivo(s) não puderam ser lidos. Use fotos em JPG, PNG ou WebP.`, true);
   }
   function drawPhotos() {
@@ -161,41 +177,69 @@
   for (const id of ["#in-cam", "#in-gal"]) $(id).addEventListener("change", (e) => { addFiles([...e.target.files]); e.target.value = ""; });
 
   /* ---------- validacao e revisao ---------- */
-  function validate() {
+  function checkStep(n) {
     const errs = [];
-    if (!checkFilial()) errs.push(["Informe a filial.", "#filial"]);
-    if (!checkRegional()) errs.push(["Informe o nome completo do regional.", "#regional"]);
-    if (!st.items.length) { $("#items-wrap").classList.add("bad"); $("#e-items").style.display = "block"; errs.push(["Adicione ao menos um material.", "#chips .chip"]); }
-    st.items.forEach((it) => {
-      const el = $(`.item[data-uid="${it.uid}"]`);
-      for (const k of ["descricao", "quantidade"]) if (!checkItemField(el.querySelector(`[data-k=${k}]`))) errs.push([`${it.cat} (item ${st.items.indexOf(it) + 1}): ${k === "descricao" ? "descreva o material" : "informe a quantidade"}.`, `#${k === "descricao" ? "d" : "q"}-${it.uid}`]);
-    });
+    if (n === 1) {
+      if (!checkFilial()) errs.push(["Escolha a filial.", "#filial"]);
+      if (!checkRegional()) errs.push(["Informe o nome completo do regional (nome e sobrenome).", "#regional"]);
+    }
+    if (n === 2) {
+      if (!st.items.length) { $("#items-wrap").classList.add("bad"); $("#e-items").style.display = "block"; errs.push(["Selecione ao menos uma categoria de material.", "#chips .chip"]); }
+      st.items.forEach((it) => {
+        const el = $(`.item[data-uid="${it.uid}"]`);
+        for (const k of ["descricao", "quantidade"]) if (!checkItemField(el.querySelector(`[data-k=${k}]`))) errs.push([`${it.cat} (item ${st.items.indexOf(it) + 1}): ${k === "descricao" ? "descreva o material" : "informe a quantidade"}.`, `#${k === "descricao" ? "d" : "q"}-${it.uid}`]);
+      });
+    }
     return errs;
   }
-  const show = (id) => { for (const s of ["#form", "#review", "#done"]) $(s).hidden = s !== id; window.scrollTo(0, 0); };
+  const validate = () => [1, 2].flatMap(checkStep);
   const L = { montagem: { montado: "Montados", desmontado: "Desmontados", misto: "Parte montados, parte desmontados" }, ajudante: { true: "Sim", false: "Não" }, cons: { bom: "Bom", regular: "Regular", ruim: "Ruim", sucata: "Sucata" } };
+
+  /* ---------- etapas ---------- */
+  const STEPS = ["Filial", "Materiais", "Retirada", "Fotos", "Revisão"];
+  st.step = 1;
+  function drawStepper() {
+    $("#stepper").innerHTML = `<ol>${STEPS.map((n, i) => { const k = i + 1, c = k < st.step ? "done" : k === st.step ? "cur" : ""; return `<li class="${c}"${k === st.step ? ' aria-current="step"' : ""}><button type="button" data-go="${k}" ${k >= st.step ? "disabled" : ""}><span class="dot">${k < st.step ? ICON.check : k}</span><span class="lb">${n}</span></button></li>`; }).join("")}</ol><p class="stepline"><b>Etapa ${st.step} de 5</b> · ${STEPS[st.step - 1]}</p>`;
+  }
+  $("#stepper").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b && !b.disabled) goStep(+b.dataset.go); });
+  function goStep(n, noFocus) {
+    st.step = n;
+    document.querySelectorAll(".step").forEach((x) => { x.hidden = +x.dataset.step !== n; });
+    $("#errsum").hidden = true;
+    const rev = n === 5;
+    $("#form").hidden = rev; $("#review").hidden = !rev; $("#done").hidden = true;
+    $("#head").hidden = false; $("#intro").hidden = n !== 1;
+    $("#btn-prev").hidden = n === 1; $("#btn-prev").innerHTML = ICON.back + "Voltar";
+    $("#btn-review").textContent = n === 4 ? "Revisar solicitação" : "Continuar";
+    $("#draftbar").hidden = n !== 1 || !st.hasDraft;
+    if (rev) buildReview();
+    drawStepper(); window.scrollTo(0, 0);
+    if (!noFocus) document.querySelector(rev ? "#s5" : `#s${n}`)?.focus({ preventScroll: true });
+  }
+  $("#btn-prev").onclick = () => goStep(st.step - 1);
+  const show = (id) => { if (id === "#done") { $("#form").hidden = $("#review").hidden = $("#head").hidden = true; $("#done").hidden = false; window.scrollTo(0, 0); } };
 
   $("#form").addEventListener("submit", (e) => {
     e.preventDefault();
-    const errs = validate(), box = $("#errsum");
+    const errs = checkStep(st.step), box = $("#errsum");
     if (errs.length) {
       box.hidden = false; box.innerHTML = `<b>Falta preencher ${errs.length === 1 ? "1 campo" : errs.length + " campos"}:</b><ul style="margin:6px 0 0;padding-left:20px">${errs.map((x) => `<li>${esc(x[0])}</li>`).join("")}</ul>`;
       box.scrollIntoView({ block: "center" }); document.querySelector(errs[0][1])?.focus({ preventScroll: true }); return;
     }
-    box.hidden = true; buildReview(); show("#review");
+    goStep(st.step + 1);
   });
   function buildReview() {
     const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "";
+    const blk = (t, step, inner) => `<section class="sec rev"><header class="rev-h"><h3>${t}</h3><button type="button" class="btn btn-sm" data-edit="${step}">Editar</button></header>${inner}</section>`;
     const itens = st.items.map((i) => `<div class="rev-item"><b>${esc(i.cat)}</b> <span class="m">${esc(i.quantidade)} ${esc(i.unidade)}${i.dimensoes ? " · " + esc(i.dimensoes) + " cm" : ""}${i.conservacao ? " · " + L.cons[i.conservacao] : ""}</span><div>${esc(i.descricao)}</div>${i.obs ? `<div class="m">${esc(i.obs)}</div>` : ""}</div>`).join("");
-    $("#rev-body").innerHTML = `<h2 style="margin-bottom:8px">Resumo</h2><dl>
-      ${row("Filial", val("filial"))}${row("Regional", val("regional"))}${row("Data", hoje)}
-      ${row("Prioridade", radio("prio") === "urgente" ? "Urgente" : "Normal")}
-      ${row("Local de armazenamento", val("local"))}${row("Montagem", L.montagem[radio("montagem")])}${row("Ajudante para carregar", L.ajudante[radio("ajudante")])}
-      ${row("Acesso para caminhões", val("acesso"))}${row("Volume estimado", val("volume"))}${row("Observações", val("obs"))}</dl>
-      <h3 style="margin:16px 0 4px">Materiais (${st.items.length})</h3>${itens}
-      ${st.photos.length ? `<h3 style="margin:16px 0 8px">Fotos (${st.photos.length})</h3><div class="photos">${st.photos.map((p) => `<div class="ph"><img src="${p.url}" alt=""></div>`).join("")}</div>` : `<p class="hint" style="margin-top:12px">Nenhuma foto anexada.</p>`}`;
+    $("#rev-body").innerHTML =
+      blk("Filial e responsável", 1, `<dl>${row("Filial", val("filial"))}${row("Regional responsável", val("regional"))}${row("Data", hoje)}</dl>`) +
+      blk(`Materiais (${st.items.length})`, 2, itens) +
+      blk("Condições para retirada", 3, `<dl>${row("Prioridade", radio("prio") === "urgente" ? "Urgente" : "Normal")}${row("Local de armazenamento", val("local"))}${row("Montagem", L.montagem[radio("montagem")])}${row("Ajudante para carregar", L.ajudante[radio("ajudante")])}${row("Acesso para caminhões", val("acesso"))}${row("Volume estimado", val("volume"))}</dl>`) +
+      blk(`Fotografias e observações`, 4, (st.photos.length ? `<div class="photos">${st.photos.map((p) => `<div class="ph"><img src="${p.url}" alt=""></div>`).join("")}</div>` : `<p class="hint">Nenhuma foto anexada.</p>`) + (val("obs") ? `<dl style="margin-top:10px">${row("Observações", val("obs"))}</dl>` : ""));
   }
-  $("#btn-back").onclick = () => show("#form");
+  $("#rev-body").addEventListener("click", (e) => { const b = e.target.closest("[data-edit]"); if (b) goStep(+b.dataset.edit); });
+  $("#btn-back").onclick = () => goStep(4);
 
   /* ---------- envio ---------- */
   $("#btn-send").onclick = async () => {
@@ -225,8 +269,10 @@
       const { data, error } = await PORTAL.db.rpc("enviar_solicitacao", { payload });
       if (error) throw error;
       localStorage.removeItem(DRAFT);
-      $("#proto").textContent = data.protocolo; $("#when").textContent = "Recebida em " + fmtDateTime(data.recebido_em);
-      show("#done"); $("#done h1").setAttribute("tabindex", "-1"); $("#done h1").focus();
+      $("#proto").textContent = data.protocolo;
+      $("#done-dl").innerHTML = `<div><dt>Filial</dt><dd>${esc(val("filial"))}</dd></div><div><dt>Data e horário</dt><dd>${esc(fmtDateTime(data.recebido_em))}</dd></div><div><dt>Status inicial</dt><dd><span class="badge s-pendente">Pendente de análise</span></dd></div>`;
+      $("#done-sum").innerHTML = st.items.map((i) => `<div class="rev-item"><b>${esc(i.cat)}</b> <span class="m">${esc(i.quantidade)} ${esc(i.unidade)}</span><div class="m">${esc(i.descricao)}</div></div>`).join("") + `<p class="hint" style="margin-top:8px">${st.photos.length ? st.photos.length + (st.photos.length === 1 ? " foto anexada" : " fotos anexadas") : "Sem fotos"}${radio("prio") === "urgente" ? " · Prioridade urgente" : ""}</p>`;
+      show("#done"); $("#done h1").focus();
     } catch (e) {
       err.hidden = false;
       err.textContent = (e.photo ? "Não foi possível enviar as fotos. " : "") + friendlyError(e) + " Seus dados continuam preenchidos.";
@@ -236,6 +282,7 @@
   $("#btn-copy").onclick = async () => { try { await navigator.clipboard.writeText($("#proto").textContent); toast("Protocolo copiado."); } catch (_) { toast("Selecione o número e copie manualmente.", true); } };
   $("#btn-new").onclick = () => location.reload();
 
-  $("#btn-discard").onclick = () => { try { localStorage.removeItem(DRAFT); } catch (_) {} location.reload(); };
-  loadDraft(); renderChips(); updPhotoHint();
+  function confirmDlg(t, p, y) { return new Promise((res) => { const d = $("#dlg"); $("#dlg-t").textContent = t; $("#dlg-p").textContent = p; $("#dlg-y").textContent = y; if (!d.showModal) return res(confirm(t + "\n" + p)); d.onclose = () => res(d.returnValue === "yes"); d.returnValue = ""; d.showModal(); }); }
+  $("#btn-discard").onclick = async () => { if (await confirmDlg("Descartar o rascunho?", "Tudo o que você preencheu neste aparelho será apagado. Não dá para desfazer.", "Descartar")) { try { localStorage.removeItem(DRAFT); } catch (_) {} location.reload(); } };
+  loadDraft(); renderChips(); updPhotoHint(); goStep(1, true);
 })();
