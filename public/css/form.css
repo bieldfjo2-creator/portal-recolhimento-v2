@@ -35,6 +35,8 @@
 .add-ph{display:flex;gap:10px;flex-wrap:wrap}
 .add-ph input{display:none}
 
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;z-index:20;box-shadow:0 -4px 16px rgba(16,32,72,.05)}
+.bar-in{max-width:720px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
 .bar-in .hint{display:none}
 @media(min-width:640px){.bar-in .hint{display:block}}
 .errsum{margin-bottom:14px}
@@ -70,18 +72,3 @@
 .tag .when{font-size:.9rem;color:var(--mut)}
 .done .notice{margin-bottom:16px}
 .done .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-
-/* barra de acao: pilula escura com brilho azul-violeta correndo pela borda */
-@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 14px calc(12px + env(safe-area-inset-bottom));pointer-events:none}
-.bar-in{pointer-events:auto;position:relative;isolation:isolate;max-width:720px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 8px 8px 20px;border-radius:20px;background:#0f1220;color:#c9cbd6;box-shadow:0 10px 30px rgba(5,10,40,.35)}
-.bar-in::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:rgba(255,255,255,.1);z-index:-1;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.bar-in::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;z-index:-1;background:conic-gradient(from var(--a),transparent 0 60%,#4f7cff 76%,#8b5cf6 88%,#c4b5fd 94%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 4.5s linear infinite}
-@keyframes spin{to{--a:360deg}}
-.bar-in .hint{display:none;color:#b5b9cc}
-@media(min-width:640px){.bar-in .hint{display:block}}
-.bar .btn-primary{border:0;color:#fff;background:linear-gradient(135deg,#2f5bea,#7c4dec);min-height:46px;border-radius:14px}
-.bar .btn-primary:hover{background:linear-gradient(135deg,#3b68f5,#8a5cf6);box-shadow:0 4px 16px rgba(124,77,236,.45)}
-.errsum{margin-bottom:14px}
-@media(max-width:639px){.bar-in{padding:6px}.bar .btn{width:100%}}
-@media(prefers-reduced-motion:reduce){.bar-in::after{animation:none;--a:200deg}}
